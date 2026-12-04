@@ -1,0 +1,27 @@
+# Campus Marketplace — PHP .gitignore
+
+# Dependencies
+/vendor/
+
+# Environment & secrets
+.env
+config/config.local.php
+
+# Uploaded user files (product images etc.)
+/uploads/*
+!/uploads/.gitkeep
+
+# XAMPP / local runtime artefacts
+*.log
+*.cache
+
+# IDE / editor
+.idea/
+.vscode/
+*.sublime-*
+.DS_Store
+Thumbs.db
+
+# OS
+*.swp
+*~
