@@ -55,8 +55,48 @@ if ($listing['moderation_status'] !== 'approved' && !$isOwner && !$isAdmin) {
 }
 
 // -----------------------------------------------------------------
-// POST: Contact Seller — ক্রেতার বার্তা (messages টেবিলে)
+// POST: Report — লগইন করা ব্যবহারকারী বিজ্ঞাপনটি রিপোর্ট করে
+// (reports টেবিলে; একজন একই বিজ্ঞাপনে একটিই খোলা রিপোর্ট রাখতে পারবে)
 // -----------------------------------------------------------------
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+    && (string) (filter_input(INPUT_POST, 'action') ?? '') === 'report') {
+    require_login();
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        set_flash('error', 'নিরাপত্তা টোকেন মেলেনি। আবার চেষ্টা করুন।');
+        redirect(BASE_URL . '/listing.php?id=' . $listingId);
+    }
+    if ($isOwner) {
+        set_flash('error', 'নিজের বিজ্ঞাপন রিপোর্ট করা যাবে না।');
+        redirect(BASE_URL . '/listing.php?id=' . $listingId);
+    }
+
+    $reportReasons = ['fake', 'scam', 'offensive', 'wrong_price', 'other'];
+    $reason = clean_input($_POST['reason'] ?? '');
+    if (!in_array($reason, $reportReasons, true)) {
+        set_flash('error', 'সঠিক কারণ বেছে নিন।');
+        redirect(BASE_URL . '/listing.php?id=' . $listingId);
+    }
+
+    try {
+        $dup = $pdo->prepare(
+            "SELECT 1 FROM reports WHERE listing_id = ? AND reporter_id = ? AND status = 'open' LIMIT 1"
+        );
+        $dup->execute([$listingId, (int) $user['id']]);
+        if ($dup->fetch() !== false) {
+            set_flash('error', 'আপনি এই বিজ্ঞাপনটি ইতিমধ্যে রিপোর্ট করেছেন — অ্যাডমিন পর্যালোচনা করছে।');
+            redirect(BASE_URL . '/listing.php?id=' . $listingId);
+        }
+
+        $ins = $pdo->prepare('INSERT INTO reports (listing_id, reporter_id, reason) VALUES (?, ?, ?)');
+        $ins->execute([$listingId, (int) $user['id'], $reason]);
+        set_flash('success', 'রিপোর্টটি অ্যাডমিনের কাছে পাঠানো হয়েছে। ধন্যবাদ।');
+    } catch (PDOException $e) {
+        error_log('Report listing failed: ' . $e->getMessage());
+        set_flash('error', 'দুঃখিত, রিপোর্ট পাঠানো যায়নি। পরে আবার চেষ্টা করুন।');
+    }
+    redirect(BASE_URL . '/listing.php?id=' . $listingId);
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     require_login();
 
@@ -96,12 +136,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 // ফেভারিট অবস্থা + recently_viewed + সম্পর্কিত বিজ্ঞাপন
 // -----------------------------------------------------------------
 $isFavourite = false;
+$hasOpenReport = false;
 $related = [];
 try {
     if ($user !== null) {
         $fav = $pdo->prepare('SELECT 1 FROM favourites WHERE user_id = ? AND listing_id = ? LIMIT 1');
         $fav->execute([(int) $user['id'], $listingId]);
         $isFavourite = $fav->fetch() !== false;
+
+        // এই ব্যবহারকারীর এই বিজ্ঞাপনে খোলা রিপোর্ট আছে কি না
+        $rep = $pdo->prepare(
+            "SELECT 1 FROM reports WHERE listing_id = ? AND reporter_id = ? AND status = 'open' LIMIT 1"
+        );
+        $rep->execute([$listingId, (int) $user['id']]);
+        $hasOpenReport = $rep->fetch() !== false;
 
         // recently_viewed — একই বিজ্ঞাপন আবার দেখলে viewed_at আপডেট হবে
         $rv = $pdo->prepare(
@@ -223,6 +271,32 @@ require_once __DIR__ . '/includes/header.php';
                 <?php endif; ?>
             </div>
         </div>
+
+        <?php if (is_logged_in() && !$isOwner): ?>
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h2 class="h6">⚠️ এই বিজ্ঞাপনটি রিপোর্ট করুন</h2>
+                    <?php if ($hasOpenReport): ?>
+                        <p class="small text-muted mb-0">আপনি এই বিজ্ঞাপনটি ইতিমধ্যে রিপোর্ট করেছেন — অ্যাডমিন পর্যালোচনা করছে।</p>
+                    <?php else: ?>
+                        <form action="<?= e(BASE_URL) ?>/listing.php?id=<?= (int) $listing['id'] ?>" method="post">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="report">
+                            <label class="form-label small" for="reportReason">কারণ বেছে নিন</label>
+                            <select id="reportReason" name="reason" required class="form-select form-select-sm mb-2">
+                                <option value="">— বেছে নিন —</option>
+                                <option value="fake">ভুয়া বিজ্ঞাপন</option>
+                                <option value="scam">প্রতারণা</option>
+                                <option value="offensive">অশোভন ভাষা / ছবি</option>
+                                <option value="wrong_price">ভুল দাম</option>
+                                <option value="other">অন্যান্য</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline-danger btn-sm">রিপোর্ট পাঠান</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 

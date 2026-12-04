@@ -155,8 +155,33 @@ require_once __DIR__ . '/../includes/header.php';
                                 </div>
                             </td>
                             <td class="text-nowrap"><?= e(format_price($listing['price'])) ?></td>
-                            <td><span class="badge bg-<?= e($statusClass) ?>"><?= e($statusText) ?></span></td>
-                            <td><span class="badge bg-<?= e($modClass) ?>"><?= e($modText) ?></span></td>
+                            <td>
+                                <span class="badge bg-<?= e($statusClass) ?>"><?= e($statusText) ?></span>
+                                <?php if ($listing['moderation_status'] === 'approved'): ?>
+                                    <form action="<?= e(BASE_URL) ?>/student/status_listing.php" method="post"
+                                          class="mt-1 d-flex gap-1">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="listing_id" value="<?= (int) $listing['id'] ?>">
+                                        <select name="status" aria-label="বিক্রির অবস্থা বদলান"
+                                                class="form-select form-select-sm" style="width: auto;">
+                                            <?php foreach ($statusLabels as $value => [$label, $class]): ?>
+                                                <option value="<?= e($value) ?>" <?= $listing['status'] === $value ? 'selected' : '' ?>>
+                                                    <?= e($label) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <button type="submit" class="btn btn-outline-navy btn-sm">বদলান</button>
+                                    </form>
+                                <?php else: ?>
+                                    <div class="small text-muted mt-1">অনুমোদনের পর বদলানো যাবে</div>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <span class="badge bg-<?= e($modClass) ?>"><?= e($modText) ?></span>
+                                <?php if ($listing['moderation_status'] === 'rejected' && !empty($listing['moderation_note'])): ?>
+                                    <div class="small text-danger mt-1">কারণ: <?= e($listing['moderation_note']) ?></div>
+                                <?php endif; ?>
+                            </td>
                             <td class="text-nowrap small text-muted"><?= e(time_ago($listing['created_at'])) ?></td>
                             <td class="text-end text-nowrap">
                                 <?php if ($canEdit): ?>

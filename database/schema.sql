@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS listings (
     image VARCHAR(255) NULL COMMENT 'uploads/ ফোল্ডারের ফাইলের নাম',
     status ENUM('available', 'reserved', 'sold') NOT NULL DEFAULT 'available',
     moderation_status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    moderation_note TEXT NULL COMMENT 'অ্যাডমিন বাতিলের কারণ লিখে রাখবে',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_listings_category
