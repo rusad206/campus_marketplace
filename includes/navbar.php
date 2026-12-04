@@ -14,6 +14,20 @@ declare(strict_types=1);
 $user = current_user();
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
 
+// লগইন করা থাকলে অপঠিত বার্তার সংখ্যা (ন্যাভবারের ব্যাজের জন্য)
+$unreadMessageCount = 0;
+if ($user !== null) {
+    try {
+        global $pdo;
+        $unreadStmt = $pdo->prepare('SELECT COUNT(*) FROM messages WHERE receiver_id = ? AND is_read = 0');
+        $unreadStmt->execute([(int) $user['id']]);
+        $unreadMessageCount = (int) $unreadStmt->fetchColumn();
+    } catch (PDOException $e) {
+        error_log('Navbar unread count failed: ' . $e->getMessage());
+        $unreadMessageCount = 0;
+    }
+}
+
 function nav_active(string $path, string $currentPath): string
 {
     return rtrim($path, '/') === rtrim($currentPath, '/') ? ' active' : '';
@@ -42,6 +56,15 @@ function nav_active(string $path, string $currentPath): string
                     <li class="nav-item">
                         <a class="nav-link<?= nav_active(dashboard_url_for_role($user['role']), $currentPath) ?>" href="<?= e(dashboard_url_for_role($user['role'])) ?>">Dashboard</a>
                     </li>
+                    <?php if ($user['role'] === 'student'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link<?= nav_active(BASE_URL . '/student/messages.php', $currentPath) ?>" href="<?= e(BASE_URL) ?>/student/messages.php">বার্তা
+                                <?php if ($unreadMessageCount > 0): ?>
+                                    <span class="badge bg-danger rounded-pill"><?= e(to_bengali_digits((string) $unreadMessageCount)) ?></span>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                    <?php endif; ?>
                 <?php endif; ?>
             </ul>
 

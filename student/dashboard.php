@@ -35,6 +35,10 @@ try {
     $msgStmt->execute([$userId]);
     $unreadCount = (int) $msgStmt->fetchColumn();
 
+    $rvStmt = $pdo->prepare('SELECT COUNT(*) FROM recently_viewed WHERE user_id = ?');
+    $rvStmt->execute([$userId]);
+    $recentlyViewedCount = (int) $rvStmt->fetchColumn();
+
     $listStmt = $pdo->prepare(
         'SELECT l.*, c.name AS category_name ' .
         'FROM listings l JOIN categories c ON c.id = l.category_id ' .
@@ -44,7 +48,7 @@ try {
     $myListings = $listStmt->fetchAll();
 } catch (PDOException $e) {
     error_log('Student dashboard failed: ' . $e->getMessage());
-    $myListingCount = $favouriteCount = $unreadCount = 0;
+    $myListingCount = $favouriteCount = $unreadCount = $recentlyViewedCount = 0;
     $myListings = [];
 }
 
@@ -75,7 +79,7 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <div class="row g-3">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card dashboard-card h-100">
             <div class="card-body text-center">
                 <div class="stat-number"><?= e(to_bengali_digits((string) $myListingCount)) ?></div>
@@ -83,21 +87,38 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card dashboard-card h-100">
-            <div class="card-body text-center">
-                <div class="stat-number"><?= e(to_bengali_digits((string) $favouriteCount)) ?></div>
-                <p class="text-muted mb-0">পছন্দের বিজ্ঞাপন</p>
+    <div class="col-md-3">
+        <a href="<?= e(BASE_URL) ?>/student/favourites.php" class="text-decoration-none text-dark">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-number"><?= e(to_bengali_digits((string) $favouriteCount)) ?></div>
+                    <p class="text-muted mb-0">পছন্দের বিজ্ঞাপন</p>
+                    <span class="small text-navy">তালিকা দেখুন →</span>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
-    <div class="col-md-4">
-        <div class="card dashboard-card h-100">
-            <div class="card-body text-center">
-                <div class="stat-number"><?= e(to_bengali_digits((string) $unreadCount)) ?></div>
-                <p class="text-muted mb-0">অপঠিত বার্তা</p>
+    <div class="col-md-3">
+        <a href="<?= e(BASE_URL) ?>/student/messages.php" class="text-decoration-none text-dark">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-number"><?= e(to_bengali_digits((string) $unreadCount)) ?></div>
+                    <p class="text-muted mb-0">অপঠিত বার্তা</p>
+                    <span class="small text-navy">ইনবক্স দেখুন →</span>
+                </div>
             </div>
-        </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="<?= e(BASE_URL) ?>/student/recently_viewed.php" class="text-decoration-none text-dark">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-number"><?= e(to_bengali_digits((string) $recentlyViewedCount)) ?></div>
+                    <p class="text-muted mb-0">সম্প্রতি দেখা</p>
+                    <span class="small text-navy">তালিকা দেখুন →</span>
+                </div>
+            </div>
+        </a>
     </div>
 </div>
 
@@ -211,6 +232,9 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="card-body">
         <a href="<?= e(BASE_URL) ?>/index.php" class="btn btn-outline-navy me-2 mb-2">বিজ্ঞাপন দেখুন</a>
         <a href="<?= e(BASE_URL) ?>/index.php#categories" class="btn btn-outline-navy me-2 mb-2">ক্যাটাগরি দেখুন</a>
+        <a href="<?= e(BASE_URL) ?>/student/favourites.php" class="btn btn-outline-navy me-2 mb-2">পছন্দের বিজ্ঞাপন</a>
+        <a href="<?= e(BASE_URL) ?>/student/recently_viewed.php" class="btn btn-outline-navy me-2 mb-2">সম্প্রতি দেখা</a>
+        <a href="<?= e(BASE_URL) ?>/student/messages.php" class="btn btn-outline-navy me-2 mb-2">বার্তা<?= $unreadCount > 0 ? ' (' . e(to_bengali_digits((string) $unreadCount)) . 'টি নতুন)' : '' ?></a>
         <form action="<?= e(BASE_URL) ?>/logout.php" method="post" class="d-inline">
             <?= csrf_field() ?>
             <button type="submit" class="btn btn-navy mb-2">লগআউট</button>
