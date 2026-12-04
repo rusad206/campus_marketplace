@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS listings (
     title VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,
     price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    item_condition ENUM('new', 'like_new', 'good', 'fair') NOT NULL DEFAULT 'good' COMMENT 'পণ্যের অবস্থা (migration 002-এর কলাম — নতুন ইনস্টলে এখানেই আছে)',
     category_id INT UNSIGNED NOT NULL,
     seller_id INT UNSIGNED NOT NULL,
     image VARCHAR(255) NULL COMMENT 'uploads/ ফোল্ডারের ফাইলের নাম',

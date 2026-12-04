@@ -10,6 +10,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config/database.php'; // $pdo পাওয়া যাবে
 
+// নিরাপত্তা: এই পেজ শুধু লোকাল পরিবেশে (APP_ENV=local) চলবে —
+// প্রোডাকশনে খুললে 404 দেখাবে, যাতে ডেটাবেসের তথ্য/এরর বাইরে না যায়।
+// APP_ENV না সেট করা থাকলে ডিফল্ট local (config.php দেখুন)।
+if (defined('APP_ENV') && APP_ENV !== 'local') {
+    http_response_code(404);
+    exit('404 — পেজটি পাওয়া যায়নি।');
+}
+
 $expectedTables = ['users', 'categories', 'listings', 'favourites', 'reports', 'recently_viewed', 'messages'];
 $results = [];
 $connected = false;
