@@ -10,6 +10,7 @@ config/config.local.php
 # Uploaded user files (product images etc.)
 /uploads/*
 !/uploads/.gitkeep
+!/uploads/.htaccess
 
 # XAMPP / local runtime artefacts
 *.log

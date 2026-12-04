@@ -1,0 +1,11 @@
+# Campus Marketplace — uploads/ ফোল্ডারের সুরক্ষা
+# এখানে ব্যবহারকারীর আপলোড করা ছবি থাকে — কোনো স্ক্রিপ্ট
+# (PHP বা অন্য কিছু) এখান থেকে চালানো যাবে না।
+
+# স্ক্রিপ্ট এক্সটেনশনের ফাইল সরাসরি চাওয়া গেলেও Apache তা দেবে না
+<FilesMatch "\.(php|phtml|phar|cgi|pl|py|sh|shtml)$">
+    Require all denied
+</FilesMatch>
+
+# CGI/স্ক্রিপ্ট এক্সিকিউশন বন্ধ
+Options -ExecCGI

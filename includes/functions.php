@@ -213,3 +213,24 @@ function slugify(string $text): string
     $text = preg_replace('/[^a-z0-9]+/u', '-', $text) ?? '';
     return trim($text, '-');
 }
+
+// -----------------------------------------------------------------
+// লিস্টিংয়ের অবস্থা (condition)
+// -----------------------------------------------------------------
+
+/** condition_labels() — item_condition মান → বাংলা লেবেল */
+function condition_labels(): array
+{
+    return [
+        'new'      => 'নতুন',
+        'like_new' => 'প্রায় নতুন',
+        'good'     => 'ভালো',
+        'fair'     => 'মোটামুটি',
+    ];
+}
+
+/** condition_label('good') → 'ভালো' (অজানা মান হলে '—') */
+function condition_label(?string $value): string
+{
+    return condition_labels()[$value ?? ''] ?? '—';
+}

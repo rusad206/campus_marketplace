@@ -167,7 +167,8 @@ require_once __DIR__ . '/includes/header.php';
 
         <h1 class="h3 mt-3"><?= e($listing['title']) ?></h1>
         <p class="text-muted small">
-            <?= e($listing['category_name']) ?> &middot; পোস্ট করা হয়েছে <?= e(time_ago($listing['created_at'])) ?>
+            <?= e($listing['category_name']) ?> &middot; অবস্থা: <?= e(condition_label($listing['item_condition'] ?? null)) ?>
+            &middot; পোস্ট করা হয়েছে <?= e(time_ago($listing['created_at'])) ?>
         </p>
         <h2 class="h5">বিবরণ</h2>
         <p style="white-space: pre-line;"><?= e($listing['description']) ?></p>
