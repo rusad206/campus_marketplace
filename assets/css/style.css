@@ -1,0 +1,217 @@
+/* ============================================================
+   Campus Marketplace — মূল স্টাইল (Phase 2)
+   থিম: navy-blue / white, responsive, Bootstrap 5-এর সাথে
+   ============================================================ */
+
+:root {
+    --navy: #0b2a5b;
+    --navy-dark: #071d40;
+    --navy-light: #123a7a;
+    --navy-soft: #e8eef7;
+    --accent: #f0b429;
+    --text: #1f2937;
+    --muted: #6b7280;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Segoe UI", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background-color: #f6f8fb;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+}
+
+/* ---------- ন্যাভবার ---------- */
+.navbar-navy {
+    background-color: var(--navy) !important;
+}
+
+.navbar-navy .navbar-brand {
+    color: #fff;
+    letter-spacing: 0.3px;
+}
+
+.navbar-navy .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+}
+
+.navbar-navy .nav-link:hover,
+.navbar-navy .nav-link.active {
+    color: #fff;
+}
+
+.navbar-navy .nav-link.active {
+    border-bottom: 2px solid var(--accent);
+}
+
+.text-navy {
+    color: var(--navy) !important;
+}
+
+/* ---------- বাটন ---------- */
+.btn-navy {
+    background-color: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+.btn-navy:hover,
+.btn-navy:focus {
+    background-color: var(--navy-light);
+    border-color: var(--navy-light);
+    color: #fff;
+}
+
+.btn-outline-navy {
+    color: var(--navy);
+    border-color: var(--navy);
+}
+
+.btn-outline-navy:hover {
+    background-color: var(--navy);
+    color: #fff;
+}
+
+/* ---------- অথ ফর্ম (register / login) ---------- */
+.auth-card {
+    border: 1px solid #dbe3ee;
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.auth-card .card-header {
+    background-color: var(--navy);
+    color: #fff;
+    padding: 1.25rem 1rem;
+    border-bottom: 3px solid var(--accent);
+}
+
+.auth-card .form-control:focus {
+    border-color: var(--navy-light);
+    box-shadow: 0 0 0 0.25rem rgba(11, 42, 91, 0.15);
+}
+
+.auth-card .form-label {
+    font-weight: 600;
+}
+
+.toggle-password {
+    border-color: #ced4da;
+}
+
+/* ---------- হিরো / হোমপেজ ---------- */
+.hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    border-radius: 1rem;
+    padding: 3rem 2rem;
+}
+
+.hero h1 {
+    font-weight: 700;
+}
+
+.category-card {
+    border: 1px solid #dbe3ee;
+    border-radius: 0.75rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    background: #fff;
+}
+
+.category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(11, 42, 91, 0.12);
+    border-color: var(--navy-light);
+}
+
+/* ---------- প্রোডাক্ট কার্ড / লিস্টিং (Phase 3) ---------- */
+.bg-navy {
+    background-color: var(--navy) !important;
+}
+
+.listing-card {
+    border: 1px solid #dbe3ee;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    background: #fff;
+}
+
+.listing-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(11, 42, 91, 0.12);
+}
+
+.listing-img {
+    height: 180px;
+    object-fit: cover;
+}
+
+.listing-img-placeholder {
+    height: 180px;
+    background: var(--navy-soft);
+}
+
+.listing-detail-img {
+    height: 320px;
+    object-fit: cover;
+    border-radius: 0.75rem;
+}
+
+/* ---------- ড্যাশবোর্ড ---------- */
+.dashboard-card {
+    border: 1px solid #dbe3ee;
+    border-top: 4px solid var(--navy);
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+/* ---------- ফুটার ---------- */
+.footer-navy {
+    background-color: var(--navy-dark);
+}
+
+.footer-navy a {
+    text-decoration: none;
+}
+
+.footer-navy a:hover {
+    color: #fff !important;
+    text-decoration: underline;
+}
+
+/* ---------- রেসপনসিভ ---------- */
+@media (max-width: 576px) {
+    .hero {
+        padding: 2rem 1.25rem;
+        text-align: center;
+    }
+
+    .hero h1 {
+        font-size: 1.6rem;
+    }
+
+    .auth-card .card-body {
+        padding: 1.25rem !important;
+    }
+
+    .navbar-navy .btn {
+        margin-top: 0.5rem;
+    }
+}
