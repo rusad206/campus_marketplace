@@ -1,11 +1,11 @@
 # Campus Marketplace — uploads/ ফোল্ডারের সুরক্ষা
-# এখানে ব্যবহারকারীর আপলোড করা ছবি থাকে — কোনো স্ক্রিপ্ট
-# (PHP বা অন্য কিছু) এখান থেকে চালানো যাবে না।
+# এখানে ব্যবহারকারীর আপলোড করা ছবি থাকে।
+#
+# সতর্কতা (2026-12-05, InfinityFree লাইভ): আগের <FilesMatch> + "Require all denied"
+# ব্লকটা InfinityFree-র Apache-তে চলেনি — সার্ভার 500 এরর দিয়ে uploads-এর
+# সব ফাইল (ছবিসহ) বন্ধ করে দিয়েছিল, তাই লাইভে .htaccess মুছে ফেলতে হয়েছিল।
+# তাই এখানে শুধু ExecCGI বন্ধ রাখা হলো — এটাই InfinityFree-তে নিরাপদ।
+# PHP ফাইল আপলোড হওয়ার ভয় নেই: includes/upload.php শুধু jpg/jpeg/png/webp
+# নেয় (extension + MIME + getimagesize() — তিনটিই যাচাই করে)।
 
-# স্ক্রিপ্ট এক্সটেনশনের ফাইল সরাসরি চাওয়া গেলেও Apache তা দেবে না
-<FilesMatch "\.(php|phtml|phar|cgi|pl|py|sh|shtml)$">
-    Require all denied
-</FilesMatch>
-
-# CGI/স্ক্রিপ্ট এক্সিকিউশন বন্ধ
 Options -ExecCGI
